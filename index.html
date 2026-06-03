@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GigBridge — Nigeria's Freelance Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: #f0f0ec; display: flex; align-items: center; justify-content: center; min-height: 100vh; color: #0a1628; }
+
+  .app-shell {
+    display: flex;
+    width: 780px;
+    height: 700px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 64px;
+    background: #0a1628;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: #00c97a;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff;
+    margin-bottom: 16px; letter-spacing: -0.5px;
+  }
+
+  .nav-btn {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.35);
+    font-size: 20px;
+    border: none; background: transparent;
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); }
+  .nav-btn.active { background: rgba(0,201,122,0.18); color: #00c97a; }
+
+  /* MAIN WORKSPACE */
+  .main-area {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #fff;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid #f0ede8;
+    flex-shrink: 0;
+  }
+  .page-title { font-size: 16px; font-weight: 600; color: #0a1628; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .wallet-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: #e8faf3; color: #0a6644;
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 13px; font-weight: 500;
+    border: 1px solid #a6dfc3;
+  }
+  .wallet-dot { width: 7px; height: 7px; border-radius: 50%; background: #00c97a; }
+  .avatar-sm {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #0a1628; color: #00c97a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+  }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; flex: 1; overflow-y: auto; padding: 20px 24px; gap: 18px; }
+  .screen.active { display: flex; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: #e0ddd6; border-radius: 2px; }
+
+  /* EXPLORE COMPONENTS */
+  .featured-card {
+    background: #0a1628; border-radius: 14px; padding: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .feat-icon-wrap { width: 44px; height: 44px; background: rgba(0,201,122,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px; }
+  .featured-text { flex: 1; }
+  .featured-text .label { font-size: 11px; color: #00c97a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+  .featured-text .title { font-size: 14px; font-weight: 500; color: #fff; line-height: 1.4; }
+  .featured-text .sub { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 3px; }
+  .featured-cta {
+    background: #00c97a; color: #0a1628;
+    border: none; border-radius: 10px; padding: 9px 14px;
+    font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; font-family: inherit;
+  }
+
+  .search-row { display: flex; gap: 10px; }
+  .search-wrap {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    border: 1px solid #e8e5e0; border-radius: 10px;
+    padding: 0 12px; background: #faf9f7;
+    transition: border-color 0.2s;
+  }
+  .search-wrap:focus-within { border-color: #00c97a; }
+  .search-wrap svg { color: #999; flex-shrink: 0; }
+  .search-wrap input {
+    border: none; background: transparent;
+    padding: 10px 0; font-size: 14px; color: #0a1628;
+    flex: 1; outline: none; font-family: inherit;
+  }
+  .filter-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; border: 1px solid #e8e5e0; border-radius: 10px;
+    background: #faf9f7; cursor: pointer; color: #888;
+  }
+
+  .tags-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    padding: 5px 13px; border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    border: 1px solid #e8e5e0; cursor: pointer;
+    background: #faf9f7; color: #666;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .tag:hover { border-color: #ccc; }
+  .tag.active { background: #0a1628; color: #00c97a; border-color: #0a1628; }
+
+  .section-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.07em; }
+
+  .freelancer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .freelancer-card {
+    background: #fff; border: 1px solid #ede9e4;
+    border-radius: 14px; padding: 16px; cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; justify-content: space-between;
+    height: 145px;
+  }
+  .freelancer-card:hover { border-color: #00c97a; box-shadow: 0 4px 16px rgba(0,201,122,0.08); }
+  .fc-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: auto; }
+  .fc-avatar {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+  .fc-info { min-width: 0; flex: 1; }
+  .fc-name { font-size: 14px; font-weight: 600; color: #0a1628; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fc-role { font-size: 12px; color: #888; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .verified-badge {
+    background: #e8faf3; color: #0a6644;
+    border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; gap: 3px; flex-shrink: 0; white-space: nowrap;
+  }
+  .fc-skills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; margin-top: 8px; }
+  .skill-chip { background: #f5f3f0; color: #555; border-radius: 5px; padding: 2px 8px; font-size: 11px; }
+  .fc-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #f0ede8; padding-top: 8px; }
+  .fc-rate { font-size: 13px; font-weight: 600; color: #0a1628; }
+  .fc-rate span { font-size: 11px; color: #888; font-weight: 400; }
+  .star-row { display: flex; align-items: center; gap: 3px; font-size: 12px; color: #888; }
+  .star-ico { color: #f5a623; font-size: 13px; }
+
+  /* JOBS COMPONENTS */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat-card { background: #faf9f7; border-radius: 12px; padding: 14px; border: 1px solid #ede9e4; }
+  .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 600; color: #0a1628; }
+  .stat-sub { font-size: 11px; color: #00a865; margin-top: 2px; }
+
+  .job-list { display: flex; flex-direction: column; gap: 8px; }
+  .job-card {
+    background: #fff; border: 1px solid #ede9e4;
+    border-radius: 14px; padding: 14px;
+    display: flex; gap: 12px; align-items: center; cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .job-card:hover { border-color: #ccc; }
+  .job-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .job-title { font-size: 14px; font-weight: 500; color: #0a1628; margin-bottom: 4px; }
+  .job-meta { font-size: 12px; color: #888; display: flex; gap: 10px; align-items: center; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .job-price { margin-left: auto; font-size: 14px; font-weight: 600; color: #0a1628; text-align: right; flex-shrink: 0; }
+  .job-type { font-size: 11px; color: #888; margin-top: 2px; font-weight: 400; }
+
+  /* WALLET COMPONENTS */
+  .wallet-hero { background: #0a1628; border-radius: 14px; padding: 24px; color: #fff; }
+  .wh-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+  .wh-amount { font-size: 32px; font-weight: 600; color: #fff; margin-bottom: 16px; letter-spacing: -0.5px; }
+  .wh-actions { display: flex; gap: 10px; }
+  .wh-btn {
+    flex: 1; background: rgba(255,255,255,0.1);
+    border: none; border-radius: 10px; padding: 10px;
+    color: #fff; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.12s; font-family: inherit; font-weight: 500;
+  }
+  .wh-btn:hover { background: rgba(255,255,255,0.18); }
+  .wh-btn.primary { background: #00c97a; color: #0a1628; font-weight: 600; }
+
+  .credit-bar-wrap { background: #faf9f7; border-radius: 12px; padding: 16px; border: 1px solid #ede9e4; }
+  .credit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .credit-title { font-size: 13px; font-weight: 600; color: #0a1628; }
+  .credit-sub { font-size: 11px; color: #888; margin-top: 2px; }
+  .credit-score { font-size: 22px; font-weight: 700; color: #0a1628; }
+  .credit-bar-bg { height: 8px; background: #e8e5e0; border-radius: 4px; overflow: hidden; }
+  .credit-bar-fill { height: 100%; border-radius: 4px; background: #00c97a; width: 68%; }
+  .credit-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #aaa; }
+
+  .txn-list { display: flex; flex-direction: column; }
+  .txn-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0ede8; }
+  .txn-item:last-child { border-bottom: none; }
+  .txn-icon { width: 36px; height: 36px; border-radius: 10px; background: #faf9f7; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; border: 1px solid #ede9e4; }
+  .txn-name { font-size: 14px; color: #0a1628; font-weight: 500; }
+  .txn-date { font-size: 12px; color: #aaa; margin-top: 1px; }
+  .txn-amt { margin-left: auto; font-size: 14px; font-weight: 600; }
+  .txn-amt.credit { color: #00a865; }
+  .txn-amt.debit { color: #0a1628; }
+
+  /* PROFILE COMPONENTS */
+  .profile-hero { display: flex; align-items: center; gap: 16px; padding: 20px; background: #faf9f7; border-radius: 14px; border: 1px solid #ede9e4; }
+  .profile-av { width: 64px; height: 64px; border-radius: 16px; background: #0a1628; color: #00c97a; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+  .profile-name { font-size: 18px; font-weight: 700; color: #0a1628; }
+  .profile-title { font-size: 13px; color: #888; margin-top: 2px; }
+  .profile-badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .p-badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+  .p-badge.green { background: #e8faf3; color: #0a6644; }
+  .p-badge.blue { background: #e6f1fb; color: #0c447c; }
+
+  .skills-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sk { background: #faf9f7; color: #0a1628; border-radius: 8px; padding: 6px 12px; font-size: 13px; border: 1px solid #ede9e4; }
+
+  .review-card { padding: 14px; background: #faf9f7; border-radius: 12px; margin-bottom: 8px; border: 1px solid #ede9e4; }
+  .rv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .rv-av { width: 28px; height: 28px; border-radius: 50%; background: #0a1628; color: #00c97a; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .rv-name { font-size: 13px; font-weight: 600; color: #0a1628; }
+  .rv-stars { margin-left: auto; color: #f5a623; font-size: 13px; letter-spacing: 1px; }
+  .rv-text { font-size: 13px; color: #666; line-height: 1.55; }
+
+  /* OVERLAYS & SHEETS */
+  .hire-panel {
+    position: absolute; inset: 0;
+    background: rgba(10,22,40,0.55);
+    display: flex; align-items: flex-end; z-index: 10;
+    border-radius: 20px;
+  }
+  .hire-sheet {
+    background: #fff; border-radius: 20px 20px 0 0;
+    padding: 24px; width: 100%;
+    border-top: 1px solid #ede9e4;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.08);
+  }
+  .hire-title { font-size: 16px; font-weight: 700; color: #0a1628; margin-bottom: 16px; }
+  .hire-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0ede8; font-size: 14px; color: #888; }
+  .hire-row span { color: #0a1628; font-weight: 500; }
+  .hire-total { display: flex; justify-content: space-between; padding-top: 14px; font-size: 15px; font-weight: 700; color: #0a1628; }
+  .hire-cta { width: 100%; margin-top: 16px; background: #00c97a; color: #0a1628; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; transition: background 0.2s; }
+  .hire-cta.insufficient { background: #fce8e6; color: #ea4335; cursor: not-allowed; }
+  .hire-cancel { width: 100%; margin-top: 8px; background: transparent; border: 1px solid #e8e5e0; color: #888; border-radius: 12px; padding: 12px; font-size: 14px; cursor: pointer; font-family: inherit; }
+
+  /* TOP UP MODAL */
+  .modal-overlay {
+    position: absolute; inset: 0;
+    background: rgba(10,22,40,0.6);
+    display: flex; align-items: center; justify-content: center; z-index: 30;
+    border-radius: 20px;
+  }
+  .modal-card { background: #fff; border-radius: 16px; padding: 24px; width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+  .modal-title { font-size: 16px; font-weight: 700; color: #0a1628; margin-bottom: 12px; }
+  .modal-input-wrap { border: 1px solid #ede9e4; border-radius: 10px; padding: 10px 14px; background: #faf9f7; display: flex; align-items: center; margin-bottom: 16px; }
+  .modal-input-wrap span { font-weight: 600; margin-right: 4px; }
+  .modal-input-wrap input { border: none; background: transparent; font-size: 16px; font-weight: 600; width: 100%; outline: none; font-family: inherit; }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-btn { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .modal-btn.confirm { background: #00c97a; color: #0a1628; }
+  .modal-btn.cancel { background: #faf9f7; border: 1px solid #ede9e4; color: #666; }
+
+  /* SUCCESS OVERLAY */
+  .success-overlay {
+    position: absolute; inset: 0;
+    background: rgba(10,22,40,0.7);
+    display: flex; align-items: center; justify-content: center; z-index: 20;
+    border-radius: 20px;
+  }
+  .success-card {
+    background: #fff; border-radius: 16px; padding: 32px 24px;
+    text-align: center; width: 280px;
+  }
+  .success-icon { width: 64px; height: 64px; background: #e8faf3; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 30px; }
+  .success-title { font-size: 18px; font-weight: 700; color: #0a1628; margin-bottom: 6px; }
+  .success-sub { font-size: 13px; color: #888; margin-bottom: 20px; line-height: 1.5; }
+  .success-btn { background: #0a1628; color: #fff; border: none; border-radius: 10px; padding: 13px 24px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo-mark">GB</div>
+    <button class="nav-btn active" onclick="showScreen('explore')" id="nav-explore" title="Explore">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+    </button>
+    <button class="nav-btn" onclick="showScreen('jobs')" id="nav-jobs" title="My Jobs">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+    </button>
+    <button class="nav-btn" onclick="showScreen('wallet')" id="nav-wallet" title="Wallet">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+    </button>
+    <button class="nav-btn" onclick="showScreen('profile')" id="nav-profile" title="Profile">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <div class="topbar">
+      <span class="page-title" id="pageTitle">Explore talent</span>
+      <div class="topbar-right">
+        <div class="wallet-badge" id="topbarWalletBadge"><div class="wallet-dot"></div> OPay ₦45,200</div>
+        <div class="avatar-sm">AO</div>
+      </div>
+    </div>
+
+    <!-- EXPLORE SCREEN -->
+    <div class="screen active" id="screen-explore">
+      <div class="featured-card">
+        <div class="feat-icon-wrap">⚡</div>
+        <div class="featured-text">
+          <div class="label">OPay Escrow Protected</div>
+          <div class="title">Hire with confidence. Pay only when satisfied.</div>
+          <div class="sub">Funds held securely until job is complete</div>
+        </div>
+        <button class="featured-cta">Learn more</button>
+      </div>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search designers, developers, writers..." oninput="filterFreelancers()" />
+        </div>
+        <div class="filter-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+        </div>
+      </div>
+
+      <div class="tags-row" id="tagsRow">
+        <button class="tag active" onclick="selectTag(this, 'all')">All</button>
+        <button class="tag" onclick="selectTag(this, 'design')">Design</button>
+        <button class="tag" onclick="selectTag(this, 'dev')">Dev</button>
+        <button class="tag" onclick="selectTag(this, 'writing')">Writing</button>
+        <button class="tag" onclick="selectTag(this, 'video')">Video</button>
+      </div>
+
+      <div class="section-label">Top freelancers near you</div>
+
+      <div class="freelancer-grid" id="freelancerGrid">
+        <!-- Injected via JavaScript dynamically to allow clean filter engines -->
+      </div>
+    </div>
+
+    <!-- JOBS SCREEN -->
+    <div class="screen" id="screen-jobs">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Active jobs</div><div class="stat-value" id="activeJobsCount">3</div><div class="stat-sub">↑ OPay Secured</div></div>
+        <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value">24</div><div class="stat-sub">↑ 100% Success Rate</div></div>
+        <div class="stat-card"><div class="stat-label">Spent Total</div><div class="stat-value">₦312,000</div><div class="stat-sub">B2B Core Ledger</div></div>
+      </div>
+
+      <div class="section-label">Active jobs in Escrow</div>
+      <div class="job-list" id="activeJobList">
+        <div class="job-card">
+          <div class="job-icon" style="background:#e6f1fb;color:#185fa5;">🖥</div>
+          <div style="flex:1;"><div class="job-title">Dashboard redesign — LagosMart</div><div class="job-meta"><span><span class="status-dot" style="background:#f5a623;"></span>In progress</span><span>Due Dec 18</span></div></div>
+          <div class="job-price">₦40,000<div class="job-type">OPay escrow</div></div>
+        </div>
+        <div class="job-card">
+          <div class="job-icon" style="background:#e1f5ee;color:#0f6e56;">✍️</div>
+          <div style="flex:1;"><div class="job-title">5 blog posts — FoodTech startup</div><div class="job-meta"><span><span class="status-dot" style="background:#00c97a;"></span>In review</span><span>Due Dec 15</span></div></div>
+          <div class="job-price">₦25,000<div class="job-type">OPay escrow</div></div>
+        </div>
+        <div class="job-card">
+          <div class="job-icon" style="background:#faeeda;color:#854f0b;">🎬</div>
+          <div style="flex:1;"><div class="job-title">Brand intro video edit</div><div class="job-meta"><span><span class="status-dot" style="background:#f5a623;"></span>In progress</span><span>Due Dec 20</span></div></div>
+          <div class="job-price">₦18,000<div class="job-type">OPay escrow</div></div>
+        </div>
+      </div>
+
+      <div class="section-label">Recently completed</div>
+      <div class="job-list">
+        <div class="job-card" style="opacity:0.6;">
+          <div class="job-icon" style="background:#eaf3de;color:#3b6d11;">💻</div>
+          <div style="flex:1;"><div class="job-title">Landing page — HealthNG</div><div class="job-meta"><span><span class="status-dot" style="background:#00c97a;"></span>Paid out</span><span>Nov 28</span></div></div>
+          <div class="job-price" style="color:#00a865;">₦55,000<div class="job-type" style="color:#00a865;">Received</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WALLET SCREEN -->
+    <div class="screen" id="screen-wallet">
+      <div class="wallet-hero">
+        <div class="wh-label">OPay integrated business balance</div>
+        <div class="wh-amount" id="walletBalanceMain">₦45,200.00</div>
+        <div class="wh-actions">
+          <button class="wh-btn">↑ Send</button>
+          <button class="wh-btn">↓ Receive</button>
+          <button class="wh-btn primary" onclick="openTopUpModal()">+ Top up</button>
+        </div>
+      </div>
+
+      <div class="credit-bar-wrap">
+        <div class="credit-head">
+          <div><div class="credit-title">GigBridge operational credit score</div><div class="credit-sub">Based on contract completions & fulfillment speed</div></div>
+          <div class="credit-score">682</div>
+        </div>
+        <div class="credit-bar-bg"><div class="credit-bar-fill"></div></div>
+        <div class="credit-labels"><span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span></div>
+      </div>
+
+      <div class="section-label">Recent transactions</div>
+      <div class="txn-list" id="transactionList">
+        <div class="txn-item"><div class="txn-icon">💼</div><div><div class="txn-name">LagosMart — escrow funded</div><div class="txn-date">Dec 10, 2026</div></div><div class="txn-amt debit">−₦40,000</div></div>
+        <div class="txn-item"><div class="txn-icon">✅</div><div><div class="txn-name">HealthNG — contract closure</div><div class="txn-date">Nov 28, 2026</div></div><div class="txn-amt debit">−₦55,000</div></div>
+        <div class="txn-item"><div class="txn-icon">💸</div><div><div class="txn-name">OPay Balance Deposit</div><div class="txn-date">Nov 25, 2026</div></div><div class="txn-amt credit">+₦100,000</div></div>
+      </div>
+    </div>
+
+    <!-- PROFILE SCREEN -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-hero">
+        <div class="profile-av">AO</div>
+        <div>
+          <div class="profile-name">Adaeze Okonkwo</div>
+          <div class="profile-title">Enterprise Client · Corporate Recruiter</div>
+          <div class="profile-badges">
+            <span class="p-badge green">✓ OPay business verified</span>
+            <span class="p-badge blue">⭐ High Volume Merchant</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">Primary Hiring Pillars</div>
+        <div class="skills-grid">
+          <span class="sk">Figma Blueprints</span><span class="sk">Tailwind Web Applications</span><span class="sk">API Integrations</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">Internal Verification Checks</div>
+        <div class="review-card">
+          <div class="rv-head"><div class="rv-name">Corporate Compliance Engine</div><div class="rv-stars">🔒 SECURE</div></div>
+          <div class="rv-text">Automated generation of contract NDAs and regional tax-compliant corporate expenditure line items verified.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HIRE PANEL SHEET -->
+  <div class="hire-panel" id="hirePanel" style="display:none;">
+    <div class="hire-sheet">
+      <div class="hire-title" id="hireTitle">Hire Chidi Okafor</div>
+      <div class="hire-row">Freelancer <span id="hireName">Chidi Okafor</span></div>
+      <div class="hire-row">Service rate <span id="hireRate">₦15,000</span></div>
+      <div class="hire-row">GigBridge Infrastructure fee (5%) <span id="hireFee">₦750</span></div>
+      <div class="hire-row">OPay escrow security <span style="color:#00a865;">🔒 Isolated Ledger</span></div>
+      <div class="hire-total">Total Milestone Hold <span id="hireTotal">₦15,750</span></div>
+      <button class="hire-cta" id="hireCtaBtn" onclick="confirmHire()">💳 Pay with OPay wallet</button>
+      <button class="hire-cancel" onclick="closeHire()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MODAL: INTERACTIVE TOP UP -->
+  <div class="modal-overlay" id="topupModal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-title">Top Up OPay Wallet</div>
+      <div class="modal-input-wrap">
+        <span>₦</span>
+        <input type="number" id="topupAmountInput" value="20000" min="1000" step="5000" />
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeTopUpModal()">Cancel</button>
+        <button class="modal-btn confirm" onclick="executeTopUp()">Fund Balance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS SHEET OVERLAY -->
+  <div class="success-overlay" id="successOverlay" style="display:none;">
+    <div class="success-card">
+      <div class="success-icon">✅</div>
+      <div class="success-title" id="successTitle">Job posted!</div>
+      <div class="success-sub" id="successSub">Payment held safely in OPay escrow. Milestone release keys are yours.</div>
+      <button class="success-btn" onclick="closeSuccess()">View in My Jobs →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // App Core Reactive State Data
+  let walletBalance = 45200;
+  let activeCategory = 'all';
+  let currentSelectedTotal = 0;
+  let pendingJobData = null;
+
+  const titles = { explore: 'Explore talent', jobs: 'My jobs', wallet: 'OPay wallet', profile: 'Client Profile' };
+
+  const freelancers = [
+    { name: 'Chidi Okafor', role: 'UI/UX Designer', category: 'design', rate: 15000, label: 'project', avatarBg: '#e6f1fb', avatarCol: '#185fa5', initials: 'CO', skills: ['Figma', 'Prototyping', 'Branding'], rating: '4.9 (32)', icon: '🖥' },
+    { name: 'Amara Nwosu', role: 'Frontend Developer', category: 'dev', rate: 25000, label: 'project', avatarBg: '#e1f5ee', avatarCol: '#0f6e56', initials: 'AN', skills: ['React', 'Next.js', 'Tailwind'], rating: '4.8 (18)', icon: '💻' },
+    { name: 'Funke Adeyemi', role: 'Copywriter', category: 'writing', rate: 8000, label: 'article', avatarBg: '#faeeda', avatarCol: '#854f0b', initials: 'FA', skills: ['SEO', 'Blogs', 'Ads Copy'], rating: '5.0 (47)', icon: '✍️' },
+    { name: 'Emeka Eze', role: 'Video Editor', category: 'video', rate: 20000, label: 'video', avatarBg: '#fbeaf0', avatarCol: '#993556', initials: 'EE', skills: ['Premiere', 'Reels', 'Color'], rating: '4.7 (25)', icon: '🎬' }
+  ];
+
+  // Initialize and Render Freelancers on Boot
+  window.onload = function() {
+    renderFreelancers(freelancers);
+    updateGlobalWalletUI();
+  };
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[id];
+  }
+
+  // Dynamic Card Rendering Pipeline
+  function renderFreelancers(data) {
+    const grid = document.getElementById('freelancerGrid');
+    grid.innerHTML = '';
+    
+    if(data.length === 0) {
+      grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #888; padding: 24px; font-size: 14px;">No matching talents discovered.</div>`;
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'freelancer-card';
+      card.onclick = () => openHire(item.name, item.role, item.rate, item.icon);
+      
+      let skillsHtml = item.skills.map(s => `<span class="skill-chip">${s}</span>`).join('');
+      
+      card.innerHTML = `
+        <div class="fc-head">
+          <div class="fc-avatar" style="background:${item.avatarBg}; color:${item.avatarCol};">${item.initials}</div>
+          <div class="fc-info">
+            <div class="fc-name">${item.name}</div>
+            <div class="fc-role">${item.role}</div>
+          </div>
+          <div class="verified-badge">✓</div>
+        </div>
+        <div class="fc-skills">${skillsHtml}</div>
+        <div class="fc-foot">
+          <div class="fc-rate">₦${item.rate.toLocaleString()} <span>/${item.label}</span></div>
+          <div class="star-row"><span class="star-ico">★</span> ${item.rating}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // Filtering System
+  function selectTag(el, category) {
+    document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    activeCategory = category;
+    filterFreelancers();
+  }
+
+  function filterFreelancers() {
+    const searchVal = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = freelancers.filter(f => {
+      const matchCategory = (activeCategory === 'all' || f.category === activeCategory);
+      const matchSearch = f.name.toLowerCase().includes(searchVal) || f.role.toLowerCase().includes(searchVal) || f.skills.some(s => s.toLowerCase().includes(searchVal));
+      return matchCategory && matchSearch;
+    });
+    renderFreelancers(filtered);
+  }
+
+  // Reactive Checkout Panel Control
+  function openHire(name, role, rateNum, icon) {
+    const fee = Math.round(rateNum * 0.05);
+    currentSelectedTotal = rateNum + fee;
+
+    document.getElementById('hireTitle').textContent = 'Formalize Hire Framework: ' + name;
+    document.getElementById('hireName').textContent = name;
+    document.getElementById('hireRate').textContent = '₦' + rateNum.toLocaleString();
+    document.getElementById('hireFee').textContent = '₦' + fee.toLocaleString();
+    document.getElementById('hireTotal').textContent = '₦' + currentSelectedTotal.toLocaleString();
+    
+    const btn = document.getElementById('hireCtaBtn');
+    if(walletBalance < currentSelectedTotal) {
+      btn.className = "hire-cta insufficient";
+      btn.textContent = `❌ Insufficient OPay Balance (Need ₦${currentSelectedTotal.toLocaleString()})`;
+    } else {
+      btn.className = "hire-cta";
+      btn.textContent = "🔒 Fund Contract Escrow & Post";
+    }
+
+    pendingJobData = { name, role, rate: rateNum, icon };
+    document.getElementById('hirePanel').style.display = 'flex';
+  }
+
+  function closeHire() { document.getElementById('hirePanel').style.display = 'none'; }
+
+  function confirmHire() {
+    if(walletBalance < currentSelectedTotal) {
+      alert("Transactional Protection Error: Please top up your active OPay integrated wallet balance inside the wallet matrix tab to fund this secure escrow engine.");
+      return;
+    }
+    
+    // Deduct Funds from State
+    walletBalance -= currentSelectedTotal;
+    updateGlobalWalletUI();
+
+    // Inject Job element dynamically into structural DOM
+    injectDynamicJob(pendingJobData);
+
+    // Track Ledger transaction entries inside execution history
+    injectTransaction(pendingJobData.name, currentSelectedTotal);
+
+    document.getElementById('hirePanel').style.display = 'none';
+    
+    document.getElementById('successTitle').textContent = "Escrow Capital Locked!";
+    document.getElementById('successSub').textContent = `₦${currentSelectedTotal.toLocaleString()} successfully transferred to internal milestone contract escrow container for ${pendingJobData.name}.`;
+    document.getElementById('successOverlay').style.display = 'flex';
+  }
+
+  function injectDynamicJob(job) {
+    const list = document.getElementById('activeJobList');
+    const newCard = document.createElement('div');
+    newCard.className = 'job-card';
+    newCard.innerHTML = `
+      <div class="job-icon" style="background:#fbeaf0; color:#993556;">${job.icon}</div>
+      <div style="flex:1;">
+        <div class="job-title">${job.role} Contract — ${job.name}</div>
+        <div class="job-meta"><span><span class="status-dot" style="background:#00c97a;"></span>Escrow Locked</span><span>Just now</span></div>
+      </div>
+      <div class="job-price">₦${job.rate.toLocaleString()}<div class="job-type">OPay Isolated</div></div>
+    `;
+    list.insertBefore(newCard, list.firstChild);
+    
+    // Increment total counts programmatically
+    const currentCount = parseInt(document.getElementById('activeJobsCount').textContent);
+    document.getElementById('activeJobsCount').textContent = currentCount + 1;
+  }
+
+  function injectTransaction(name, total) {
+    const list = document.getElementById('transactionList');
+    const item = document.createElement('div');
+    item.className = 'txn-item';
+    item.innerHTML = `
+      <div class="txn-icon">🔒</div>
+      <div>
+        <div class="txn-name">${name} — contract escrow isolation</div>
+        <div class="txn-date">Current Cycle Transaction</div>
+      </div>
+      <div class="txn-amt debit">−₦${total.toLocaleString()}</div>
+    `;
+    list.insertBefore(item, list.firstChild);
+  }
+
+  // Wallet Management Systems
+  function openTopUpModal() { document.getElementById('topupModal').style.display = 'flex'; }
+  function closeTopUpModal() { document.getElementById('topupModal').style.display = 'none'; }
+  
+  function executeTopUp() {
+    const inputVal = parseInt(document.getElementById('topupAmountInput').value);
+    if(isNaN(inputVal) || inputVal <= 0) {
+      alert("Please structure a valid transactional input value.");
+      return;
+    }
+    
+    walletBalance += inputVal;
+    updateGlobalWalletUI();
+    
+    // Add transaction list object
+    const list = document.getElementById('transactionList');
+    const item = document.createElement('div');
+    item.className = 'txn-item';
+    item.innerHTML = `
+      <div class="txn-icon">⚡</div>
+      <div>
+        <div class="txn-name">OPay Webhook Capital Deposit</div>
+        <div class="txn-date">Instant Settlement</div>
+      </div>
+      <div class="txn-amt credit">+₦${inputVal.toLocaleString()}</div>
+    `;
+    list.insertBefore(item, list.firstChild);
+
+    closeTopUpModal();
+    
+    document.getElementById('successTitle').textContent = "OPay Account Funded";
+    document.getElementById('successSub').textContent = `Settlement success. added ₦${inputVal.toLocaleString()} to global operational balance.`;
+    document.getElementById('successOverlay').style.display = 'flex';
+  }
+
+  function updateGlobalWalletUI() {
+    const formatted = 'OPay ₦' + walletBalance.toLocaleString();
+    const formattedFull = '₦' + walletBalance.toLocaleString() + '.00';
+    
+    document.getElementById('topbarWalletBadge').innerHTML = `<div class="wallet-dot"></div> ` + formatted;
+    document.getElementById('walletBalanceMain').textContent = formattedFull;
+  }
+
+  function closeSuccess() {
+    document.getElementById('successOverlay').style.display = 'none';
+    showScreen('jobs');
+  }
+</script>
+</body>
+</html>
